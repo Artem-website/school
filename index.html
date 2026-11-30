@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171a1d">
+<meta name="description" content="Интерактивная электронная газета ко Дню Государственного герба Российской Федерации — 30 ноября.">
+<title>Герб России — электронная газета</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap');
+:root{--ink:#222321;--muted:#77766f;--paper:#f2ecdc;--paper2:#e8dfcb;--red:#8d2630;--gold:#b58a43;--line:rgba(48,43,34,.18);--dark:#171a1d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#3b4143 0,#202528 48%,#121517 100%);color:#f5f0e5;font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden}
+button{font:inherit}
+.ambient{position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#fff 0.55px,transparent .55px);background-size:5px 5px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.topbar{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:24px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,.13)}
+.brand{display:flex;align-items:center;gap:11px;letter-spacing:.14em;text-transform:uppercase;font-size:10px;font-weight:700;color:#d9c8a4}
+.brand-mark{width:28px;height:28px;border:1px solid #b58a43;border-radius:50%;display:grid;place-items:center;color:#d6b36f;font-family:Georgia,serif;font-size:17px}
+.top-note{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#9da09b}
+.stage{width:min(1180px,calc(100% - 36px));margin:36px auto 0;perspective:1800px;position:relative}
+.stage:before{content:"";position:absolute;left:8%;right:8%;bottom:-22px;height:40px;background:#000;filter:blur(24px);opacity:.55;border-radius:50%}
+.book-shell{position:relative;max-width:1020px;margin:0 auto;transform-style:preserve-3d;animation:arrival 1.15s cubic-bezier(.16,.84,.22,1) both}
+@keyframes arrival{0%{opacity:0;transform:translateY(90px) rotateX(17deg) rotateZ(-5deg) scale(.9)}65%{opacity:1;transform:translateY(-7px) rotateX(2deg) rotateZ(.6deg) scale(1.015)}100%{opacity:1;transform:translateY(0) rotateX(0) rotateZ(0) scale(1)}}
+.book-edge{position:absolute;inset:10px -9px -10px 9px;border-radius:5px;background:repeating-linear-gradient(0deg,#c9bea8 0 2px,#e6dcc8 2px 4px);box-shadow:0 30px 60px #0008;transform:translateZ(-16px)}
+.book-edge:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 49.5%,#a99d87 50%,transparent 50.5%)}
+.paper{position:relative;min-height:650px;background:var(--paper);color:var(--ink);border-radius:4px;overflow:hidden;box-shadow:0 28px 65px #0008;transform-style:preserve-3d}
+.paper:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
+.page{display:none;position:relative;min-height:650px;padding:38px 52px 30px;grid-template-rows:auto 1fr auto;isolation:isolate}
+.page.active{display:grid;animation:pageIn .72s cubic-bezier(.2,.7,.2,1) both}
+.page.leaving-next{display:grid;position:absolute;inset:0;animation:pageOutNext .55s ease-in both;pointer-events:none;z-index:3}
+.page.leaving-prev{display:grid;position:absolute;inset:0;animation:pageOutPrev .55s ease-in both;pointer-events:none;z-index:3}
+@keyframes pageIn{from{opacity:.2;transform:perspective(1400px) rotateY(17deg) translateX(28px);filter:brightness(.86)}to{opacity:1;transform:perspective(1400px) rotateY(0) translateX(0);filter:brightness(1)}}
+@keyframes pageOutNext{to{opacity:0;transform:perspective(1400px) rotateY(-78deg) translateX(-20px);filter:brightness(.72)}}
+@keyframes pageOutPrev{to{opacity:0;transform:perspective(1400px) rotateY(78deg) translateX(20px);filter:brightness(.72)}}
+.page:after{content:"";position:absolute;top:0;bottom:0;right:0;width:18px;background:linear-gradient(90deg,transparent,rgba(60,47,30,.055));pointer-events:none}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.page-head strong{color:var(--red);font-weight:700}
+.page-content{padding:27px 0 22px;position:relative;z-index:1}
+.page-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;color:#777166;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.page-no{font-family:'Playfair Display',Georgia,serif;font-size:17px;color:var(--red)}
+.kicker{color:var(--red);font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif}
+h1{font-size:clamp(44px,7vw,84px);line-height:.91;letter-spacing:-.045em;margin:15px 0 17px;font-weight:800}
+h2{font-size:clamp(32px,4vw,48px);line-height:1.02;letter-spacing:-.025em;margin:10px 0 18px}
+h3{font-size:21px;line-height:1.08;margin:0 0 9px}
+.lead{font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.42;max-width:540px;color:#45433d}
+.bodycopy{font-size:13px;line-height:1.75;color:#4f4d46}
+.smallcaps{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.rule{height:1px;background:var(--line);margin:18px 0}
+.cover-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
+.cover-title span{display:block;color:var(--red)}
+.cover-deck{font-size:13px;line-height:1.7;max-width:430px;color:#5d5a52}
+.cover-meta{display:flex;gap:22px;margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
+.cover-meta div{display:grid;gap:4px}
+.cover-meta b{font-family:'Playfair Display',Georgia,serif;font-size:19px;color:var(--red)}
+.cover-meta small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hero-art{position:relative;display:grid;place-items:center;min-height:400px;background:linear-gradient(145deg,#e4d7bd,#f5efdf 58%,#d8c8a9);border:1px solid rgba(68,53,30,.17);box-shadow:inset 0 0 0 9px rgba(255,255,255,.18),0 12px 24px rgba(52,42,27,.12);overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(141,38,48,.2);border-radius:50%}
+.hero-art:after{width:230px;height:230px}
+.hero-art img{width:min(78%,320px);height:340px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 13px 10px rgba(40,25,10,.18))}
+.hero-stamp{position:absolute;right:14px;top:14px;border:1px solid var(--red);color:var(--red);padding:7px 10px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;transform:rotate(7deg)}
+.caption{position:absolute;bottom:13px;left:15px;right:15px;text-align:center;font-size:9px;color:#766b5b;letter-spacing:.12em;text-transform:uppercase}
+.columns-2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.symbol-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:25px;align-items:start}
+.symbol-portrait{background:#e5dac4;border:1px solid var(--line);padding:12px;display:grid;place-items:center;min-height:350px}
+.symbol-portrait img{width:100%;height:315px;object-fit:contain}
+.symbol-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.symbol-card{border:1px solid var(--line);padding:13px 13px 11px;background:rgba(255,255,255,.25);min-height:115px}
+.symbol-card .num{font-family:'Playfair Display',Georgia,serif;font-size:24px;color:var(--red);line-height:1;margin-bottom:8px}
+.symbol-card p{font-size:11px;line-height:1.55;color:#5c584f;margin:0}
+.note{padding:13px 15px;border-left:3px solid var(--gold);background:rgba(181,138,67,.1);font-size:11px;line-height:1.6;color:#625b4d;margin-top:14px}
+.timeline{position:relative;margin:22px 0 0;padding-left:28px}
+.timeline:before{content:"";position:absolute;left:8px;top:7px;bottom:9px;width:1px;background:var(--gold)}
+.event{position:relative;padding:0 0 18px 16px;display:grid;grid-template-columns:86px 1fr;gap:10px}
+.event:before{content:"";position:absolute;left:-24px;top:4px;width:9px;height:9px;background:var(--red);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--red);border-radius:50%}
+.year{font-family:'Playfair Display',Georgia,serif;font-size:21px;color:var(--red);font-weight:700}
+.event h3{font-size:16px;margin-bottom:4px}
+.event p{font-size:11px;line-height:1.55;color:#5b574f;margin:0}
+.timeline-intro{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:end}
+.quote-card{background:#292c2b;color:#f1e9d8;padding:18px 20px;position:relative}
+.quote-card:before{content:"“";font-family:Georgia,serif;font-size:60px;color:#c6a265;line-height:.6;display:block;margin-bottom:10px}
+.quote-card p{font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.4;margin:0}
+.quote-card small{display:block;margin-top:12px;color:#c5b99f;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.color-card{border:1px solid var(--line);background:rgba(255,255,255,.2);padding:10px}
+.swatch{height:56px;margin-bottom:10px;border:1px solid rgba(0,0,0,.1)}
+.color-card b{font-family:'Playfair Display',Georgia,serif;font-size:15px}
+.color-card p{font-size:10px;line-height:1.5;color:#625e54;margin:5px 0 0}
+.caveat{font-size:11px;line-height:1.65;color:#5d584e;background:#e8dfcc;padding:14px 16px;border:1px dashed #b6a98f}
+.objects{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.object-card{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center;padding:12px;border:1px solid var(--line);background:rgba(255,255,255,.22)}
+.object-visual{height:116px;background:#e4d9c4;display:grid;place-items:center;overflow:hidden;position:relative}
+.object-visual img{width:58px;height:72px;object-fit:contain;position:absolute;filter:drop-shadow(0 2px 2px #4b3b2522)}
+.object-visual.passport{background:linear-gradient(135deg,#7c2028,#4d151c)}
+.passport-cover{width:72px;height:96px;border:1px solid #d5b46d;border-radius:3px;display:grid;place-items:center;color:#d5b46d;font-family:'Playfair Display',serif;font-size:8px;text-align:center;letter-spacing:.08em;box-shadow:3px 4px 8px #0004}
+.passport-cover img{position:static;width:32px;height:38px;filter:none}
+.object-visual.coin{background:radial-gradient(circle,#d5bd85 0 36%,#a17a3c 37% 40%,#d8c18d 41% 52%,#92703e 53% 55%,#e0c995 56%)}
+.coin-ring{width:76px;height:76px;border:2px solid #8e6d39;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 4px #d5bd85}
+.coin-ring img{width:36px;height:43px;position:static}
+.object-visual.document{background:#d9d0bc}
+.document-sheet{width:75px;height:98px;background:#f8f2e4;border:1px solid #b9aa8d;box-shadow:3px 4px 7px #453a2522;padding:8px;display:flex;align-items:center;flex-direction:column;gap:5px}
+.document-sheet img{position:static;width:29px;height:34px}
+.document-lines{width:100%;height:2px;background:#c8bdab;box-shadow:0 6px #c8bdab,0 12px #c8bdab,0 18px #c8bdab}
+.object-visual.building{background:linear-gradient(#c9d0c8,#e6d9bd)}
+.building-shape{width:84px;height:63px;background:#b9a98b;position:relative;clip-path:polygon(0 24%,50% 0,100% 24%,100% 100%,0 100%)}
+.building-shape:before{content:"";position:absolute;left:0;right:0;top:18px;height:7px;background:#8e7c5e}
+.building-shape:after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:32px;background:repeating-linear-gradient(90deg,#796b55 0 7px,transparent 7px 16px)}
+.building-shape img{top:22px;left:31px;width:22px;height:25px;filter:none}
+.object-copy h3{font-size:16px;margin-bottom:5px}
+.object-copy p{font-size:10px;line-height:1.55;color:#5d584f;margin:0}
+.quiz-intro{display:grid;grid-template-columns:1fr auto;align-items:end;gap:15px}
+.quiz-count{font-family:'Playfair Display',serif;color:var(--red);font-size:34px}
+.question{border-top:1px solid var(--line);padding:15px 0}
+.question h3{font-size:16px;margin-bottom:11px}
+.answers{display:flex;flex-wrap:wrap;gap:8px}
+.answer{border:1px solid #b7ad9a;background:transparent;color:#4c4942;padding:9px 12px;border-radius:2px;font-size:11px;cursor:pointer;transition:.2s}
+.answer:hover{border-color:var(--red);color:var(--red)}
+.answer.selected{background:#8d2630;color:#fff;border-color:#8d2630}
+.answer.correct{background:#315c46;color:#fff;border-color:#315c46}
+.answer.wrong{background:#8d2630;color:#fff}
+.quiz-result{display:none;margin-top:12px;padding:14px;background:#e5dac4;border-left:3px solid var(--gold);font-size:12px;color:#4f4a40}
+.sources{display:grid;gap:10px;margin-top:18px}
+.source{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.source-num{font-family:'Playfair Display',serif;color:var(--red);font-size:20px}
+.source a{color:#7d2730;text-decoration:none;border-bottom:1px solid rgba(125,39,48,.3)}
+.source a:hover{border-color:var(--red)}
+.source p{font-size:10px;line-height:1.5;color:#6b655a;margin:4px 0 0}
+.navbar{width:min(1020px,calc(100% - 36px));margin:24px auto 0;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.nav-btn{border:1px solid rgba(225,213,187,.36);background:rgba(255,255,255,.06);color:#eee4d0;padding:12px 17px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-size:9px;transition:.2s}
+.nav-btn:hover:not(:disabled){background:#b58a43;color:#171a1d;border-color:#b58a43}
+.nav-btn:disabled{opacity:.28;cursor:not-allowed}
+.progress-wrap{display:flex;align-items:center;gap:12px;flex:1;max-width:380px}
+.progress{height:2px;background:#ffffff30;flex:1;overflow:hidden}
+.progress span{display:block;height:100%;width:16.66%;background:#c9a56a;transition:width .35s}
+.counter{font-size:10px;letter-spacing:.15em;color:#c9c4b8;white-space:nowrap}
+.hint{text-align:center;color:#92958f;font-size:10px;letter-spacing:.08em;margin:17px 0 38px}
+.hint kbd{font:inherit;border:1px solid #666;padding:2px 5px;border-radius:3px;color:#ddd}
+.endnote{width:min(1020px,calc(100% - 36px));margin:0 auto 30px;text-align:center;color:#767d78;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:760px){
+ .topbar{padding:16px 0}.top-note{display:none}.stage{margin-top:20px}.page{padding:23px 22px 22px;min-height:680px}.paper{min-height:680px}
+ .cover-grid,.symbol-layout,.columns-2,.timeline-intro{grid-template-columns:1fr}.hero-art{min-height:270px}.hero-art img{height:230px}.symbol-portrait{min-height:220px}.symbol-portrait img{height:200px}
+ .symbol-list{grid-template-columns:1fr 1fr}.objects{grid-template-columns:1fr}.object-card{grid-template-columns:100px 1fr}
+ .cover-meta{gap:15px}.color-grid{grid-template-columns:1fr 1fr}.page-head{font-size:8px}
+ .navbar{gap:8px}.nav-btn{padding:11px 10px;font-size:8px}.progress-wrap{gap:7px}
+}
+@media(max-width:390px){.page{padding:18px 16px}.symbol-list{grid-template-columns:1fr}.cover-meta b{font-size:16px}.cover-meta small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{body{background:white;color:black}.topbar,.navbar,.hint,.endnote,.ambient{display:none!important}.stage{width:100%;margin:0}.book-shell{max-width:none;animation:none}.book-edge{display:none}.paper{box-shadow:none}.page{display:grid!important;min-height:270mm;break-after:page;page-break-after:always}.page.active{animation:none}}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">Р</span><span>Электронная газета · Спецвыпуск</span></div>
+  <div class="top-note">История · Символы · Наследие</div>
+</header>
+
+<main class="stage">
+<div class="book-shell">
+<div class="book-edge"></div>
+<div class="paper" id="paper">
+
+<section class="page active" data-page="0">
+  <div class="page-head"><span>Памятная дата · 30 ноября</span><strong>Специальный выпуск № 01</strong></div>
+  <div class="page-content cover-grid">
+    <div class="cover-title">
+      <div class="kicker">Главный символ страны</div>
+      <h1>ГЕРБ<br><span>РОССИИ</span></h1>
+      <p class="lead">Знак, в котором соединились история, государственная власть и память многих поколений.</p>
+      <p class="cover-deck">30 ноября — День Государственного герба Российской Федерации. Откройте страницы газеты, чтобы узнать, как появился этот символ, что означают его элементы и где мы встречаем его сегодня.</p>
+      <div class="cover-meta">
+        <div><b>1497</b><small>раннее свидетельство</small></div>
+        <div><b>1993</b><small>возвращение орла</small></div>
+        <div><b>2000</b><small>закон о гербе</small></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-stamp">30 · XI</div>
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt="Государственный герб Российской Федерации" onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation_2.svg'">
+      <div class="caption">Государственный герб Российской Федерации</div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Читайте. Изучайте. Помните.</span><span class="page-no">01</span></div>
+</section>
+
+<section class="page" data-page="1">
+  <div class="page-head"><span>Рубрика 01 · Устройство герба</span><strong>Что изображено?</strong></div>
+  <div class="page-content">
+    <div class="kicker">Символика</div>
+    <h2>Каждая деталь<br>имеет значение</h2>
+    <div class="symbol-layout">
+      <div class="symbol-portrait"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt="Государственный герб России"></div>
+      <div>
+        <div class="symbol-list">
+          <div class="symbol-card"><div class="num">01</div><h3>Двуглавый орёл</h3><p>Исторический знак российской государственности. Две головы обращены в разные стороны, крылья подняты.</p></div>
+          <div class="symbol-card"><div class="num">02</div><h3>Три короны</h3><p>Две малые короны над головами и одна большая над ними, соединённые лентой.</p></div>
+          <div class="symbol-card"><div class="num">03</div><h3>Скипетр</h3><p>Предмет в лапе орла — традиционный знак верховной государственной власти.</p></div>
+          <div class="symbol-card"><div class="num">04</div><h3>Держава</h3><p>Шар с крестом — исторический знак власти и единства государства.</p></div>
+          <div class="symbol-card"><div class="num">05</div><h3>Всадник</h3><p>На груди орла — всадник, поражающий копьём дракона. Это образ Георгия Победоносца.</p></div>
+          <div class="symbol-card"><div class="num">06</div><h3>Красный щит</h3><p>Геральдический щит служит фоном для золотого орла и объединяет композицию.</p></div>
+        </div>
+        <div class="note"><b>Важно:</b> герб — не просто картинка. Его точное описание и правила использования установлены федеральным конституционным законом.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>Государственный символ Российской Федерации</span><span class="page-no">02</span></div>
+</section>
+
+<section class="page" data-page="2">
+  <div class="page-head"><span>Рубрика 02 · История</span><strong>Путь сквозь века</strong></div>
+  <div class="page-content">
+    <div class="timeline-intro">
+      <div><div class="kicker">От княжеской печати до государственного символа</div><h2>История<br>в одном знаке</h2><p class="bodycopy">Современный герб связан с многовековой традицией. Его главные образы — двуглавый орёл и всадник — складывались в разные эпохи и со временем стали частью государственной символики России.</p></div>
+      <div class="quote-card"><p>Государственные символы помогают сохранять историческую память и чувство преемственности.</p><small>История государственной символики</small></div>
+    </div>
+    <div class="timeline">
+      <div class="event"><div class="year">1497</div><div><h3>Печать Ивана III</h3><p>Одно из ранних известных изображений двуглавого орла в российской государственной символике сохранилось на печати к грамоте Ивана III.</p></div></div>
+      <div class="event"><div class="year">XVII век</div><div><h3>Новые атрибуты</h3><p>В государственном гербе закрепляются короны, скипетр и держава. Композиция становится узнаваемее.</p></div></div>
+      <div class="event"><div class="year">1917</div><div><h3>Смена эпохи</h3><p>После революции имперская символика была заменена новыми государственными эмблемами.</p></div></div>
+      <div class="event"><div class="year">30.11.1993</div><div><h3>Возвращение двуглавого орла</h3><p>Указом Президента № 2050 утверждены положение и рисунок Государственного герба Российской Федерации.</p></div></div>
+      <div class="event"><div class="year">25.12.2000</div><div><h3>Законодательное закрепление</h3><p>Подписан Федеральный конституционный закон № 2-ФКЗ, установивший описание герба и порядок его официального использования.</p></div></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>От печати Ивана III — к современной России</span><span class="page-no">03</span></div>
+</section>
+
+<section class="page" data-page="3">
+  <div class="page-head"><span>Рубрика 03 · Цвета и геральдика</span><strong>Палитра символа</strong></div>
+  <div class="page-content">
+    <div class="kicker">Цветовая композиция</div>
+    <h2>Цвета герба</h2>
+    <p class="bodycopy" style="max-width:690px">В официальном описании закона названы конкретные цвета элементов герба. Их традиционные геральдические ассоциации помогают понять визуальный язык символа, но не являются отдельным юридически закреплённым толкованием.</p>
+    <div class="color-grid">
+      <div class="color-card"><div class="swatch" style="background:#9e2631"></div><b>Красный</b><p>Цвет геральдического щита. В геральдической традиции часто связывается с мужеством и стойкостью.</p></div>
+      <div class="color-card"><div class="swatch" style="background:linear-gradient(135deg,#d9b45e,#a77b32)"></div><b>Золотой</b><p>Цвет двуглавого орла, корон, скипетра и державы. Традиционные ассоциации — достоинство и величие.</p></div>
+      <div class="color-card"><div class="swatch" style="background:#e7e5dc"></div><b>Серебряный</b><p>Цвет всадника, коня и копья. В геральдике часто передаёт чистоту и открытость.</p></div>
+      <div class="color-card"><div class="swatch" style="background:#315d83"></div><b>Лазурный</b><p>Цвет плаща всадника. В геральдической традиции ассоциируется с верностью и честью.</p></div>
+    </div>
+    <div class="columns-2">
+      <div><div class="smallcaps">Контраст</div><h3 style="margin-top:7px">Красное поле и золотой орёл</h3><p class="bodycopy">Контраст делает главную фигуру заметной и подчёркивает торжественный характер государственного символа.</p></div>
+      <div><div class="smallcaps">Детали</div><h3 style="margin-top:7px">Чёрный дракон</h3><p class="bodycopy">Всадник поражает копьём дракона. В традиционном прочтении этот сюжет связан с победой добра над злом.</p></div>
+    </div>
+    <div class="note"><b>На заметку:</b> закон определяет изображение и его цвета, но не устанавливает обязательную расшифровку каждого цвета как отдельного официального значения.</div>
+  </div>
+  <div class="page-foot"><span>Цвет — часть языка геральдики</span><span class="page-no">04</span></div>
+</section>
+
+<section class="page" data-page="4">
+  <div class="page-head"><span>Рубрика 04 · Герб вокруг нас</span><strong>В повседневной жизни</strong></div>
+  <div class="page-content">
+    <div class="kicker">Где можно встретить государственный символ?</div>
+    <h2>Герб рядом<br>с нами</h2>
+    <p class="bodycopy" style="max-width:690px">Государственный герб используется не только на официальных церемониях. Его можно увидеть на документах, государственных печатях, монетах и зданиях органов власти.</p>
+    <div class="objects">
+      <div class="object-card"><div class="object-visual passport"><div class="passport-cover">РОССИЙСКАЯ<br>ФЕДЕРАЦИЯ<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt=""></div></div><div class="object-copy"><h3>Паспорт</h3><p>На обложке российского заграничного паспорта размещён Государственный герб. Он обозначает принадлежность документа государству.</p></div></div>
+      <div class="object-card"><div class="object-visual coin"><div class="coin-ring"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt=""></div></div><div class="object-copy"><h3>Монеты</h3><p>Изображение государственного герба встречается на российских памятных и оборотных монетах, выпущенных Банком России.</p></div></div>
+      <div class="object-card"><div class="object-visual document"><div class="document-sheet"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt=""><div class="document-lines"></div></div></div><div class="object-copy"><h3>Официальные документы</h3><p>Герб помещают на бланках и печатях государственных органов, а также на ряде официальных документов.</p></div></div>
+      <div class="object-card"><div class="object-visual building"><div class="building-shape"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_the_Russian_Federation.svg" alt=""></div></div><div class="object-copy"><h3>Государственные здания</h3><p>Герб можно увидеть на фасадах и в залах органов государственной власти, где проходят официальные мероприятия.</p></div></div>
+    </div>
+    <div class="note">Иллюстрации на этой странице схематические: они показывают примеры предметов, на которых можно встретить изображение герба.</div>
+  </div>
+  <div class="page-foot"><span>Государственная символика — часть окружающего мира</span><span class="page-no">05</span></div>
+</section>
+
+<section class="page" data-page="5">
+  <div class="page-head"><span>Последняя полоса · Проверь себя</span><strong>Мини-викторина</strong></div>
+  <div class="page-content">
+    <div class="quiz-intro"><div><div class="kicker">Пять вопросов о главном символе</div><h2>Что ты запомнил?</h2><p class="bodycopy">Выбери один вариант ответа в каждом вопросе и проверь результат.</p></div><div class="quiz-count">05</div></div>
+    <div id="quiz">
+      <div class="question" data-correct="1"><h3>1. Какое животное изображено на гербе России?</h3><div class="answers"><button class="answer">Лев</button><button class="answer" data-right="true">Двуглавый орёл</button><button class="answer">Медведь</button></div></div>
+      <div class="question" data-correct="0"><h3>2. Сколько корон изображено над орлом?</h3><div class="answers"><button class="answer" data-right="true">Три</button><button class="answer">Одна</button><button class="answer">Две</button></div></div>
+      <div class="question" data-correct="2"><h3>3. В каком году был подписан указ № 2050 о Государственном гербе?</h3><div class="answers"><button class="answer">2000</button><button class="answer">1991</button><button class="answer" data-right="true">1993</button></div></div>
+      <div class="question" data-correct="1"><h3>4. Что держит орёл в лапах?</h3><div class="answers"><button class="answer">Меч и щит</button><button class="answer" data-right="true">Скипетр и державу</button><button class="answer">Две ветви</button></div></div>
+      <div class="question" data-correct="0"><h3>5. Какого числа отмечают День Государственного герба?</h3><div class="answers"><button class="answer" data-right="true">30 ноября</button><button class="answer">12 июня</button><button class="answer">4 ноября</button></div></div>
+    </div>
+    <button class="nav-btn" id="checkQuiz" style="background:#8d2630;border-color:#8d2630;margin-top:8px">Проверить ответы</button>
+    <div class="quiz-result" id="quizResult" aria-live="polite"></div>
+  </div>
+  <div class="page-foot"><span>Спасибо за чтение · Берегите историю</span><span class="page-no">06</span></div>
+</section>
+
+<section class="page" data-page="6">
+  <div class="page-head"><span>Выходные данные</span><strong>Источники и материалы</strong></div>
+  <div class="page-content">
+    <div class="kicker">Проверенная информация</div>
+    <h2>Узнать больше</h2>
+    <p class="bodycopy">Материалы газеты подготовлены по текстам нормативных актов и историческим справкам государственных учреждений.</p>
+    <div class="sources">
+      <div class="source"><div class="source-num">01</div><div><b><a href="https://www.consultant.ru/document/cons_doc_LAW_29674/2ad31a0af778a7c49ea258cf980fc641fee9b0e8/" target="_blank" rel="noopener">Федеральный конституционный закон от 25.12.2000 № 2-ФКЗ</a></b><p>Официальное описание Государственного герба и порядок его использования.</p></div></div>
+      <div class="source"><div class="source-num">02</div><div><b><a href="https://www.consultant.ru/document/cons_doc_LAW_2830/2011a123b16a58aa919bb52261df7e3ee94ca6e3/" target="_blank" rel="noopener">Указ Президента РФ от 30.11.1993 № 2050</a></b><p>Документ, которым был утверждён рисунок Государственного герба Российской Федерации.</p></div></div>
+      <div class="source"><div class="source-num">03</div><div><b><a href="https://www.prlib.ru/history/2011645" target="_blank" rel="noopener">Президентская библиотека имени Б. Н. Ельцина</a></b><p>Историческая справка о появлении двуглавого орла в российской государственной символике.</p></div></div>
+      <div class="source"><div class="source-num">04</div><div><b><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Russian_Federation.svg" target="_blank" rel="noopener">Wikimedia Commons — изображение герба</a></b><p>Векторное изображение Государственного герба Российской Федерации.</p></div></div>
+    </div>
+    <div class="note"><b>Главная мысль выпуска:</b> Государственный герб — официальный символ страны, который соединяет историческое наследие и современную государственность.</div>
+  </div>
+  <div class="page-foot"><span>Электронная интерактивная газета · 30 ноября</span><span class="page-no">07</span></div>
+</section>
+
+</div></div>
+</main>
+
+<nav class="navbar" aria-label="Навигация по страницам">
+  <button class="nav-btn" id="prev" disabled>← Назад</button>
+  <div class="progress-wrap"><span class="counter" id="counter">01 / 07</span><div class="progress"><span id="progress"></span></div></div>
+  <button class="nav-btn" id="next">Далее →</button>
+</nav>
+<p class="hint">Листайте кнопками или клавишами <kbd>←</kbd> <kbd>→</kbd> · На телефоне можно листать свайпом</p>
+<footer class="endnote">Интерактивная газета · Государственный герб Российской Федерации · Специальный выпуск</footer>
+
+<script>
+(() => {
+ const pages=[...document.querySelectorAll('.page')];
+ const prev=document.getElementById('prev'),next=document.getElementById('next');
+ const counter=document.getElementById('counter'),progress=document.getElementById('progress');
+ let current=0,locked=false;
+ function show(index,direction){
+   if(locked||index<0||index>=pages.length||index===current)return;
+   locked=true;
+   const old=pages[current],fresh=pages[index];
+   old.classList.remove('active');old.classList.add(direction>0?'leaving-next':'leaving-prev');
+   fresh.classList.add('active');
+   current=index;
+   prev.disabled=current===0;next.disabled=current===pages.length-1;
+   counter.textContent=String(current+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
+   progress.style.width=((current+1)/pages.length*100)+'%';
+   window.setTimeout(()=>{old.classList.remove('leaving-next','leaving-prev');locked=false;},620);
+   document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ prev.addEventListener('click',()=>show(current-1,-1));
+ next.addEventListener('click',()=>show(current+1,1));
+ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(current+1,1);if(e.key==='ArrowLeft')show(current-1,-1);});
+ let startX=0;
+ document.getElementById('paper').addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;},{passive:true});
+ document.getElementById('paper').addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-startX;if(Math.abs(delta)>55)show(current+(delta<0?1:-1),delta<0?1:-1);},{passive:true});
+ document.querySelectorAll('.question').forEach(q=>{
+   q.querySelectorAll('.answer').forEach(btn=>btn.addEventListener('click',()=>{
+     q.querySelectorAll('.answer').forEach(a=>a.classList.remove('selected'));
+     btn.classList.add('selected');
+     document.getElementById('quizResult').style.display='none';
+   }));
+ });
+ document.getElementById('checkQuiz').addEventListener('click',()=>{
+   let score=0,answered=0;
+   document.querySelectorAll('.question').forEach(q=>{
+     const chosen=q.querySelector('.answer.selected');
+     q.querySelectorAll('.answer').forEach(a=>a.classList.remove('correct','wrong'));
+     if(chosen){answered++;if(chosen.dataset.right==='true'){score++;chosen.classList.add('correct');}else chosen.classList.add('wrong');}
+     q.querySelectorAll('.answer[data-right="true"]').forEach(a=>{if(chosen!==a)a.classList.add('correct');});
+   });
+   const result=document.getElementById('quizResult');
+   result.style.display='block';
+   result.textContent=answered<5?'Ты ответил на '+answered+' из 5 вопросов. Заполни оставшиеся ответы и проверь ещё раз.':'Твой результат: '+score+' из 5. '+(score===5?'Отлично! Ты хорошо знаешь историю герба.':score>=3?'Хороший результат! Перечитай страницы и попробуй ещё раз.':'Не страшно — вернись к предыдущим страницам и повтори материал.');
+ });
+})();
+</script>
+</body>
+</html>
